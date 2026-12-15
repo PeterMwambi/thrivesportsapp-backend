@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Builder;
 
 class Coach extends Model
 {
@@ -48,5 +49,16 @@ class Coach extends Model
     public function sessionPlans(): HasMany
     {
         return $this->hasMany(SessionPlan::class);
+    }
+
+    /**
+     * Get coaches for select options.
+     */
+    public function scopeForOptions(Builder $query): Builder
+    {
+        return $query
+            ->select('id', 'firstname', 'lastname')
+            ->orderBy('firstname')
+            ->orderBy('lastname');
     }
 }

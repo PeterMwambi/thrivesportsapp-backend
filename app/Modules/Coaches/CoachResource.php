@@ -21,6 +21,15 @@ class CoachResource extends JsonResource
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,
 
+            'groups' => $this->whenLoaded(
+                'groups',
+                fn() => $this->groups->map(fn($group) => [
+                    'id' => $group->id,
+                    'name' => $group->name,
+                    'school' => $group->school?->name,
+                ])->values()
+            ),
+
             'groups_count' => $this->groups_count ?? 0,
 
             'date_created' => $this->created_at,

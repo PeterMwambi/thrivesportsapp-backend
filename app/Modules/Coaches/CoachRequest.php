@@ -15,6 +15,8 @@ class CoachRequest extends FormRequest
 
     public function rules(): array
     {
+        $userId = $this->resolveCoachUserId();
+
         return [
             'firstname' => [
                 'required',
@@ -35,10 +37,7 @@ class CoachRequest extends FormRequest
                 'string',
                 'email',
                 'max:255',
-                Rule::unique('users', 'email')
-                    ->ignore($this->route('coach') instanceof Coach
-                        ? $this->route('coach')->user_id
-                        : null),
+                Rule::unique('users', 'email')->ignore($userId),
             ],
 
             'phone_number' => [
@@ -53,6 +52,31 @@ class CoachRequest extends FormRequest
                 'max:20',
             ],
         ];
+    }
+
+    /**
+     * Resolve the user ID associated with the coach being updated.
+     */
+    private function resolveCoachUserId(): ?int
+    {
+        // Support both {coach} and {id}.
+        $routeValue = $this->route('coach')
+            ?? $this->route('id');
+
+        if ($routeValue instanceof Coach) {
+            return $routeValue->user_id
+                ? (int) $routeValue->user_id
+                : null;
+        }
+
+        // If the route provides a coach ID, resolve its user ID.
+        if (is_numeric($routeValue)) {
+            return Coach::query()
+                ->whereKey((int) $routeValue)
+                ->value('user_id');
+        }
+
+        return null;
     }
 
     public function messages(): array

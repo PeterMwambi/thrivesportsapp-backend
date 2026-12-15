@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Gate;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -80,6 +81,27 @@ class AppServiceProvider extends ServiceProvider
                         'email' => $user->email,
                     ]);
             }
+        );
+
+
+
+        /*
+|--------------------------------------------------------------------------
+| Authorization Gates
+|--------------------------------------------------------------------------
+|
+| Define custom authorization gates for specific actions.
+|
+*/
+
+        Gate::define(
+            'viewAdministratorDashboard',
+            [\App\Policies\DashboardPolicy::class, 'viewAdministratorDashboard']
+        );
+
+        Gate::define(
+            'viewCoachDashboard',
+            [\App\Policies\DashboardPolicy::class, 'viewCoachDashboard']
         );
     }
 }

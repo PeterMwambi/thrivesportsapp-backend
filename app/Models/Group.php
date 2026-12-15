@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Database\Eloquent\Builder;
 
 class Group extends Model
 {
@@ -63,5 +64,15 @@ class Group extends Model
     public function attendanceLists(): HasMany
     {
         return $this->hasMany(AttendanceList::class);
+    }
+
+    /**
+     * Get groups for select options.
+     */
+    public function scopeForOptions(Builder $query): Builder
+    {
+        return $query
+            ->select('id', 'name')
+            ->orderBy('name');
     }
 }

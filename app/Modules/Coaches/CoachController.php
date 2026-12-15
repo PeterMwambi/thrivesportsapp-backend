@@ -2,7 +2,6 @@
 
 namespace App\Modules\Coaches;
 
-
 use App\Http\Controllers\Controller;
 use App\Models\Coach;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,18 +12,21 @@ use Spatie\QueryBuilder\QueryBuilder;
 class CoachController extends Controller
 {
     /**
-     * ---------------------------------------------------------------------------------
-     * LIST COACHES
-     * ---------------------------------------------------------------------------------
+     * Apply relationships and counts required by CoachResource.
      */
+    private function coachQuery(): Builder
+    {
+        return Coach::query()
+            ->with('user:id,name,email')
+            ->withCount('groups');
+    }
 
+    /**
+     * List coaches.
+     */
     public function index(Request $request)
     {
-        $coaches = QueryBuilder::for(
-            Coach::query()
-                ->with('user:id,name,email')
-                ->withCount('groups')
-        )
+        $coaches = QueryBuilder::for($this->coachQuery())
             ->allowedFilters(
                 AllowedFilter::callback('search', function (Builder $query, $value) {
                     $query->where(function (Builder $query) use ($value) {
@@ -61,26 +63,21 @@ class CoachController extends Controller
     }
 
     /**
-     * ---------------------------------------------------------------------------------
-     * SHOW COACH
-     * ---------------------------------------------------------------------------------
+     * Show coach.
      */
-
     public function show(string|int $id)
     {
-        $coach = Coach::with('user:id,name,email')
-            ->withCount('groups')
+        $coach = $this->coachQuery()
+            ->with('groups:id,school_id,name')
+            ->with('groups.school:id,name')
             ->findOrFail($id);
 
         return new CoachResource($coach);
     }
 
     /**
-     * ---------------------------------------------------------------------------------
-     * CREATE COACH
-     * ---------------------------------------------------------------------------------
+     * Create coach.
      */
-
     public function store(CoachRequest $request)
     {
         return $this->saveRecord(
@@ -88,16 +85,15 @@ class CoachController extends Controller
             CoachDTO::class,
             fn($dto) => CoachService::create($dto),
             'Coach has been created successfully. A password setup email has been sent.',
-            fn($coach) => new CoachResource($coach)
+            fn($coach) => new CoachResource(
+                $this->coachQuery()->findOrFail($coach->id)
+            )
         );
     }
 
     /**
-     * ---------------------------------------------------------------------------------
-     * UPDATE COACH
-     * ---------------------------------------------------------------------------------
+     * Update coach.
      */
-
     public function update(CoachRequest $request, string|int $id)
     {
         return $this->saveRecord(
@@ -107,17 +103,16 @@ class CoachController extends Controller
                 Coach::findOrFail($id),
                 $dto
             ),
-            'Coach has been updated successfully',
-            fn($coach) => new CoachResource($coach)
+            'Coach has been updated successfully.',
+            fn($coach) => new CoachResource(
+                $this->coachQuery()->findOrFail($coach->id)
+            )
         );
     }
 
     /**
-     * ---------------------------------------------------------------------------------
-     * DELETE COACH
-     * ---------------------------------------------------------------------------------
+     * Delete coach.
      */
-
     public function destroy(string|int $id)
     {
         return $this->execute(function () use ($id) {
@@ -129,5 +124,15 @@ class CoachController extends Controller
                 'Coach has been deleted successfully'
             );
         });
+    }
+
+    /**
+     * Coach options.
+     */
+    public function options()
+    {
+        return response()->json(
+            Coach::forOptions()->get()
+        );
     }
 }

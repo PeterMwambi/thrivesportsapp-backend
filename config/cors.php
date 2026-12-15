@@ -33,7 +33,7 @@ return [
 
     'allowed_origins' => [
         'http://localhost:3000',
-        'http://10.16.158.87:3000',
+        'http://10.19.190.87:3000',
     ],
 
     'allowed_origins_patterns' => [],

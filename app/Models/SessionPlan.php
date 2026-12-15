@@ -20,6 +20,7 @@ class SessionPlan extends Model
         'coach_id',
         'group_id',
         'topic',
+        'objective',
         'category',
         'session_date',
         'start_time',

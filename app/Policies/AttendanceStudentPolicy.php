@@ -88,9 +88,17 @@ class AttendanceStudentPolicy
             return true;
         }
 
-        return $user->isCoach()
-            && $user->coach()->exists()
-            && (int) $attendanceStudent->recorded_by === (int) $user->id;
+        $coach = $user->coach;
+
+        if (!$user->isCoach() || !$coach) {
+            return false;
+        }
+
+        return $attendanceStudent->attendanceList()
+            ->whereHas('group.coaches', function ($query) use ($coach) {
+                $query->whereKey($coach->id);
+            })
+            ->exists();
     }
 
     /**
