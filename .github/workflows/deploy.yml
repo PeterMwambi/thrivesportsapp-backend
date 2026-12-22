@@ -1,0 +1,75 @@
+name: Build Backend Release
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    env:
+      APP_ENV: testing
+      APP_KEY: base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      DB_CONNECTION: sqlite
+      DB_DATABASE: ":memory:"
+      CACHE_STORE: array
+      SESSION_DRIVER: array
+      QUEUE_CONNECTION: sync
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: bcmath, ctype, curl, dom, exif, fileinfo, gd, intl, mbstring, pdo_mysql, pdo_sqlite, tokenizer, xml, zip
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: Install dependencies for testing
+        run: composer install --prefer-dist --no-interaction --no-progress
+
+      - name: Run tests
+        run: php artisan test
+
+      - name: Install production dependencies
+        run: composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader
+
+      - name: Verify production platform requirements
+        run: composer check-platform-reqs --no-dev
+
+      - name: Package application
+        run: |
+          zip -qr thrivesports-backend.zip . \
+            -x ".git/*" \
+               ".github/*" \
+               "tests/*" \
+               "node_modules/*" \
+               ".env" \
+               ".env.*" \
+               "storage/*" \
+               "database/*.sqlite"
+
+          sha256sum thrivesports-backend.zip > thrivesports-backend.zip.sha256
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: backend-${{ github.sha }}
+          name: Backend Release ${{ github.sha }}
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          files: |
+            thrivesports-backend.zip
+            thrivesports-backend.zip.sha256
