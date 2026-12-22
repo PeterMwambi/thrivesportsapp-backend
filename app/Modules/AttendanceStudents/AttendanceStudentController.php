@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
+use Symfony\Component\HttpFoundation\Response;
 
 class AttendanceStudentController
 {
@@ -187,6 +188,20 @@ class AttendanceStudentController
             ->update($dto, $attendanceStudent);
 
         return new AttendanceStudentResource($updatedAttendanceStudent);
+    }
+
+    /**
+     * Export an attendance session as PDF.
+     */
+    public function export(int $id): Response
+    {
+        $attendanceStudent = $this->attendanceStudentQuery()
+            ->findOrFail($id);
+
+        Gate::authorize('view', $attendanceStudent);
+
+        return app(AttendanceStudentService::class)
+            ->export($attendanceStudent);
     }
 
     /**

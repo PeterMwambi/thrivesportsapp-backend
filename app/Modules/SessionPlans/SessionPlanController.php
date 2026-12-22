@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
+use Symfony\Component\HttpFoundation\Response;
 
 class SessionPlanController extends Controller
 {
@@ -208,5 +209,17 @@ class SessionPlanController extends Controller
             'groups' => $groups,
             'coaches' => $coaches,
         ]);
+    }
+
+    /**
+     * Export session plan as PDF.
+     */
+    public function export(int $id): Response
+    {
+        $sessionPlan = $this->sessionPlanQuery()->findOrFail($id);
+
+        $this->authorize('view', $sessionPlan);
+
+        return $this->service->export($sessionPlan);
     }
 }

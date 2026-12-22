@@ -4,6 +4,8 @@ namespace App\Modules\SessionPlans;
 
 use App\Models\SessionPlan;
 use Illuminate\Support\Facades\DB;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Symfony\Component\HttpFoundation\Response;
 
 class SessionPlanService
 {
@@ -46,5 +48,23 @@ class SessionPlanService
     public function load(SessionPlan $sessionPlan): SessionPlan
     {
         return $sessionPlan->load($this->relations());
+    }
+
+    /**
+     * Generate a downloadable PDF for a session plan.
+     */
+    public function export(SessionPlan $sessionPlan): Response
+    {
+        $sessionPlan->loadMissing($this->relations());
+
+        $filename = 'session-plan-' . str($sessionPlan->topic)->slug()
+            . '-' . $sessionPlan->session_date->format('Y-m-d')
+            . '.pdf';
+
+        return Pdf::loadView('session-plans.pdf', [
+            'sessionPlan' => $sessionPlan,
+        ])
+            ->setPaper('a4', 'portrait')
+            ->download($filename);
     }
 }

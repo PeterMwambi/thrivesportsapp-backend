@@ -32,8 +32,9 @@ return [
     */
 
     'allowed_origins' => [
+        'https://api.thrivesportske.com',
         'http://localhost:3000',
-        'http://10.19.190.87:3000',
+        'http://10.151.255.87:3000',
     ],
 
     'allowed_origins_patterns' => [],

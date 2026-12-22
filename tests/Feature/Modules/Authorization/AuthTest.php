@@ -23,6 +23,15 @@ class AuthTest extends TestCase
     {
         parent::setUp();
 
+        // Register the test frontend as a stateful Sanctum domain.
+        $this->app['config']->set(
+            'sanctum.stateful',
+            array_values(array_unique(array_merge(
+                config('sanctum.stateful', []),
+                ['localhost:5500']
+            )))
+        );
+
         // Simulate requests coming from the Next.js frontend.
         $this->withHeaders([
             'Origin' => 'http://localhost:5500',

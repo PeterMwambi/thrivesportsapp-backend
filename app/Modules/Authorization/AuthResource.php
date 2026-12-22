@@ -4,6 +4,7 @@ namespace App\Modules\Authorization;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use App\Support\ImageStorage;
 
 class AuthResource extends JsonResource
 {
@@ -19,6 +20,7 @@ class AuthResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
+            'image_url' => ImageStorage::url($this->image_url),
 
             'coach' => $this->whenLoaded('coach', function () {
                 return $this->coach ? [

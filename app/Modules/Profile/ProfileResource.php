@@ -2,6 +2,7 @@
 
 namespace App\Modules\Profile;
 
+use App\Support\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,6 +20,7 @@ class ProfileResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => $this->role,
+            'image_url' => ImageStorage::url($this->image_url),
 
             'coach' => $this->whenLoaded('coach', function () {
                 return $this->coach ? [

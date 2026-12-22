@@ -17,10 +17,9 @@ class CoachController extends Controller
     private function coachQuery(): Builder
     {
         return Coach::query()
-            ->with('user:id,name,email')
+            ->with('user:id,name,email,image_url')
             ->withCount('groups');
     }
-
     /**
      * List coaches.
      */
@@ -113,19 +112,29 @@ class CoachController extends Controller
     /**
      * Delete coach.
      */
+    /**
+     * Delete coach.
+     */
+    /**
+     * Delete coach.
+     */
     public function destroy(string|int $id)
     {
         return $this->execute(function () use ($id) {
-            CoachService::delete(
+            $result = CoachService::delete(
                 Coach::findOrFail($id)
             );
 
-            return $this->success(
-                'Coach has been deleted successfully'
-            );
+            if (!$result['success']) {
+                return $this->error(
+                    $result['message'],
+                    422
+                );
+            }
+
+            return $this->success($result['message']);
         });
     }
-
     /**
      * Coach options.
      */

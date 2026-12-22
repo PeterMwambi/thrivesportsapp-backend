@@ -2,6 +2,7 @@
 
 namespace App\Modules\Coaches;
 
+use App\Support\ImageStorage;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -17,6 +18,7 @@ class CoachResource extends JsonResource
             'fullname' => trim("{$this->firstname} {$this->lastname}"),
 
             'email' => $this->user?->email,
+            'image_url' => ImageStorage::url($this->user?->image_url),
 
             'phone_number' => $this->phone_number,
             'gender' => $this->gender,

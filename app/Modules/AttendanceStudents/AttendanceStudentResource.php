@@ -58,10 +58,10 @@ class AttendanceStudentResource extends JsonResource
 
             'recorder' => $this->whenLoaded(
                 'recordedBy',
-                fn() => [
+                fn() => $this->recordedBy ? [
                     'id' => $this->recordedBy->id,
                     'name' => $this->recordedBy->name,
-                ]
+                ] : null
             ),
 
             'session_plan' => $this->whenLoaded(

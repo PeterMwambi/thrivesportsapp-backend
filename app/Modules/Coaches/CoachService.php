@@ -79,18 +79,29 @@ class CoachService
                 ->loadCount('groups');
         });
     }
-
     /**
      * Delete a coach and their associated user account.
      */
-    public static function delete(Coach $coach): void
+    public static function delete(Coach $coach): array
     {
-        DB::transaction(function () use ($coach) {
+        return DB::transaction(function () use ($coach) {
+            if ($coach->sessionPlans()->exists()) {
+                return [
+                    'success' => false,
+                    'message' => 'This coach cannot be permanently deleted because they have existing session plans. Please delete or reassign the session plans first.',
+                ];
+            }
+
             $user = $coach->user;
 
             $coach->delete();
 
-            $user->delete();
+            $user?->delete();
+
+            return [
+                'success' => true,
+                'message' => 'Coach deleted successfully.',
+            ];
         });
     }
 }

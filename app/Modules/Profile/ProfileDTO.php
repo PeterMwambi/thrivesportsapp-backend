@@ -2,6 +2,8 @@
 
 namespace App\Modules\Profile;
 
+use Illuminate\Http\UploadedFile;
+
 class ProfileDTO
 {
     public function __construct(
@@ -11,6 +13,8 @@ class ProfileDTO
         public readonly ?string $lastname,
         public readonly ?string $phoneNumber,
         public readonly ?string $gender,
+        public readonly ?UploadedFile $image,
+        public readonly bool $removeImage,
         public readonly array $providedFields,
     ) {}
 
@@ -23,6 +27,8 @@ class ProfileDTO
             lastname: $data['lastname'] ?? null,
             phoneNumber: $data['phone_number'] ?? null,
             gender: $data['gender'] ?? null,
+            image: $data['image'] ?? null,
+            removeImage: (bool) ($data['remove_image'] ?? false),
             providedFields: array_keys($data),
         );
     }

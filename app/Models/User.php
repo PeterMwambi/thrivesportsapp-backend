@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Notifications\ResetPassword;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -9,12 +10,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use App\Notifications\ResetPassword;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Validation\ValidationException;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasFactory, Notifiable, HasApiTokens, SoftDeletes;
 
     /**
      * User roles.
@@ -22,6 +24,8 @@ class User extends Authenticatable
     public const ROLE_ADMINISTRATOR = 'administrator';
 
     public const ROLE_COACH = 'coach';
+
+    public const MAIN_ADMIN_EMAIL = 'admin@thrivesportske.com';
 
     /**
      * The attributes that are mass assignable.
@@ -33,6 +37,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'image_url',
         'must_change_password',
     ];
 
@@ -104,5 +109,27 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPassword($token));
+    }
+
+    /**
+     * Determine whether this is the protected main administrator.
+     */
+    public function isMainAdministrator(): bool
+    {
+        return strtolower($this->email) === self::MAIN_ADMIN_EMAIL;
+    }
+
+    /**
+     * Prevent deletion of the main administrator.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            if ($user->isMainAdministrator()) {
+                throw ValidationException::withMessages([
+                    'user' => 'The main administrator account cannot be deleted.',
+                ]);
+            }
+        });
     }
 }

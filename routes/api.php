@@ -19,12 +19,18 @@ Route::prefix('v1')->group(function () {
 
     // Authentication
     Route::prefix('auth')->group(function () {
+
+        // Public authentication routes.
         Route::post('/login', [AuthController::class, 'login']);
-        Route::post('/logout', [AuthController::class, 'logout']);
-        Route::get('/user', [AuthController::class, 'user']);
-        Route::post('/change-password', [AuthController::class, 'changePassword']);
         Route::post('/forgot-password', [AuthController::class, 'forgotPassword']);
         Route::post('/reset-password', [AuthController::class, 'resetPassword']);
+
+        // Authenticated routes.
+        Route::middleware('auth:sanctum')->group(function () {
+            Route::post('/logout', [AuthController::class, 'logout']);
+            Route::get('/user', [AuthController::class, 'user']);
+            Route::post('/change-password', [AuthController::class, 'changePassword']);
+        });
     });
 
     // Protected application routes
@@ -94,12 +100,19 @@ Route::prefix('v1')->group(function () {
 
         // Session plans
         Route::get('/session-plans/options', [SessionPlanController::class, 'options']);
-
+        Route::get(
+            '/session-plans/{id}/export',
+            [SessionPlanController::class, 'export']
+        );
         Route::apiResource('/session-plans', SessionPlanController::class)
             ->parameters(['session-plans' => 'id'])
             ->except(['create', 'edit']);
 
         // Attendance students
+        Route::get('/attendance-students/{id}/export', [
+            AttendanceStudentController::class,
+            'export',
+        ]);
         Route::apiResource('/attendance-students', AttendanceStudentController::class)
             ->parameters(['attendance-students' => 'id'])
             ->except(['create', 'edit']);

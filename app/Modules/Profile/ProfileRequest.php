@@ -64,6 +64,20 @@ class ProfileRequest extends FormRequest
                 'string',
                 'max:20',
             ],
+
+            'image' => [
+                'sometimes',
+                'nullable',
+                Rule::prohibitedIf(fn() => $this->boolean('remove_image')),
+                'image',
+                'mimes:jpg,jpeg,png,webp',
+                'max:5120',
+            ],
+
+            'remove_image' => [
+                'sometimes',
+                'boolean',
+            ],
         ];
     }
 
@@ -84,6 +98,10 @@ class ProfileRequest extends FormRequest
             'lastname.prohibited' => 'This field is only available to coaches.',
             'phone_number.prohibited' => 'This field is only available to coaches.',
             'gender.prohibited' => 'This field is only available to coaches.',
+
+            'image.image' => 'Please upload a valid image.',
+            'image.mimes' => 'The profile image must be JPG, JPEG, PNG or WEBP.',
+            'image.max' => 'The profile image must not exceed 5 MB.',
         ];
     }
 }

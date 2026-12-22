@@ -7,6 +7,8 @@ use App\Models\AttendanceStudent;
 use App\Models\SessionPlan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Symfony\Component\HttpFoundation\Response;
 
 class AttendanceStudentService
 {
@@ -168,5 +170,25 @@ class AttendanceStudentService
         $attendanceStudent->setRelation('sessionPlan', $sessionPlan);
 
         return $attendanceStudent;
+    }
+
+    /**
+     * Generate a downloadable PDF for an attendance session.
+     */
+    public function export(AttendanceStudent $attendanceStudent): Response
+    {
+        $attendanceStudent = $this->load($attendanceStudent);
+
+        $filename = 'attendance-session-'
+            . $attendanceStudent->date->format('Y-m-d')
+            . '-'
+            . $attendanceStudent->id
+            . '.pdf';
+
+        return Pdf::loadView('attendance-students.pdf', [
+            'attendanceStudent' => $attendanceStudent,
+        ])
+            ->setPaper('a4', 'portrait')
+            ->download($filename);
     }
 }
