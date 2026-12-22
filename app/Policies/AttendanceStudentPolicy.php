@@ -75,15 +75,15 @@ class AttendanceStudentPolicy
             ->exists();
     }
 
+
     /**
      * Determine whether the user can update an attendance record.
      *
-     * Coaches can only update records they originally recorded.
+     * Coaches can only update records they originally recorded
+     * for groups assigned to them.
      */
-    public function update(
-        User $user,
-        AttendanceStudent $attendanceStudent
-    ): bool {
+    public function update(User $user, AttendanceStudent $attendanceStudent): bool
+    {
         if ($user->isAdministrator()) {
             return true;
         }
@@ -94,12 +94,14 @@ class AttendanceStudentPolicy
             return false;
         }
 
-        return $attendanceStudent->attendanceList()
+        return (int) $attendanceStudent->recorded_by === (int) $user->id
+            && $attendanceStudent->attendanceList()
             ->whereHas('group.coaches', function ($query) use ($coach) {
                 $query->whereKey($coach->id);
             })
             ->exists();
     }
+
 
     /**
      * Only administrators can delete attendance records.

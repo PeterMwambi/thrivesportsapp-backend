@@ -159,9 +159,14 @@ class AttendanceStudentPolicyTest extends TestCase
 
     public function test_coach_can_update_attendance_they_recorded(): void
     {
-        [$coachUser] = $this->createCoach();
+        [$coachUser, $coach] = $this->createCoach();
 
-        $attendanceList = $this->createAttendanceList();
+        $group = $this->createGroup();
+
+        $group->coaches()->attach($coach->id);
+
+        $attendanceList = $this->createAttendanceList($group);
+
         $attendance = $this->createAttendanceRecord(
             $attendanceList,
             $coachUser
